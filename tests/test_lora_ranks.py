@@ -80,6 +80,33 @@ def test_last_number_is_the_answer(text, answer, solved):
     assert score.is_solved(text, answer) is solved
 
 
+def test_padding_is_not_part_of_the_answer(tmp_path):
+    """As in Llama 3.2, token 0 is an ordinary "!" that also fills up finished answers."""
+
+    core = Tokenizer(models.BPE())
+    core.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
+    core.decoder = decoders.ByteLevel()
+    core.train_from_iterator([], trainers.BpeTrainer(initial_alphabet=pre_tokenizers.ByteLevel.alphabet()))
+    tokenizer = PreTrainedTokenizerFast(tokenizer_object=core, eos_token="<eos>", padding_side="left",
+                                        model_input_names=["input_ids", "attention_mask"])
+    tokenizer.pad_token_id = 0
+    assert tokenizer.decode([0, 0]) == "!!"
+    end, written = tokenizer.eos_token_id, tokenizer("It is 7!")["input_ids"]
+    answers = [[end] + [0] * len(written), written + [end], [*written, written[0]]]  # blank, finished, cut off
+
+    class Model:
+        def parameters(self):
+            return iter([torch.zeros(1)])
+
+        def generate(self, input_ids, **options):
+            return torch.cat([input_ids, torch.tensor(answers)], dim=1)
+
+    rows = [{**row, "answer": "7"} for row in problems(3, offset=9)]
+    done = score.solve(Model(), tokenizer, rows, tmp_path / "answers.jsonl")
+    assert [row["text"] for row in done] == ["", "It is 7!", "It is 7!I"]
+    assert [row["solved"] for row in done] == [False, True, True]
+
+
 def test_table_uses_the_largest_rank_of_the_same_seed():
     def item(rank, seed, loss, solved):
         return {"rank": rank, "seed": seed, "loss": loss, "solved": solved, "problems": 264, "empty_answers": 0,

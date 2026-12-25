@@ -59,6 +59,13 @@ def is_solved(text: str, answer: Any) -> bool:
     return number is not None and abs(float(answer) - number) <= 0.001
 
 
+def until_end(ids: torch.Tensor, start: int, end: int) -> torch.Tensor:
+    """Cut at the first end token from ``start`` on. Only padding follows it, and token 0 would decode to "!"."""
+
+    found = (ids[start:] == end).nonzero()
+    return ids[:start + int(found[0])] if len(found) else ids
+
+
 @torch.no_grad()
 def solve(model: Any, tokenizer: Any, problems: Sequence[dict[str, Any]], path: Path, batch_size: int = 16,
           max_new_tokens: int = 256) -> list[dict[str, Any]]:
@@ -83,6 +90,7 @@ def solve(model: Any, tokenizer: Any, problems: Sequence[dict[str, Any]], path: 
         output = model.generate(**inputs, generation_config=settings, max_new_tokens=max_new_tokens, use_cache=True)
         fresh = []
         for offset, (row, ids) in enumerate(zip(rows, output)):
+            ids = until_end(ids, inputs["input_ids"].shape[1], tokenizer.eos_token_id)
             text = tokenizer.decode(ids, skip_special_tokens=True).split("### Response:", 1)[-1].strip()
             fresh.append({"index": begin + offset, "answer": row["answer"], "text": text,
                           "solved": is_solved(text, row["answer"])})

@@ -30,10 +30,12 @@ row is worked out from the gains in that file.
 - **This is suggestive, not proven.** The size of the rank 1 gap changes a lot from seed to seed. Ranks 2 and 6 have one
   seed each, and rank 6 solving more than rank 11 is within the noise.
 
+The rank 11 model with seed 3001 left 7 of the 264 problems blank. They count as unsolved.
+
 ## Setup
 
 One NVIDIA GPU with bfloat16 support, and Python 3.10 to 3.12.
-The results above were made with Python 3.10.12 and torch 2.7.0+cu128.
+The results above were made on an NVIDIA GeForce RTX 5070 Ti with Python 3.10.12 and torch 2.7.0+cu128.
 
 ```bash
 python -m venv .venv
