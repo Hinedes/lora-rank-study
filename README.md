@@ -11,11 +11,29 @@ The question is whether a small LoRA that looks good on loss also solves the pro
 
 ## Results
 
-**Not run yet.** `runs/results.csv` is written when the study finishes.
+| Rank | Seeds | Loss | Solved, each seed | Solved, average | Loss gain kept | Solved gain kept |
+| --- | --- | --- | --- | --- | --- | --- |
+| Plain model | - | 0.8821 | 8 | 8 | - | - |
+| 1 | 3 | 0.4525 | 39, 37, 26 | 34 | 91% | 69% |
+| 2 | 1 | 0.4393 | 37 | 37 | 94% | 83% |
+| 3 | 3 | 0.4311 | 49, 47, 43 | 46.3 | 95% | 101% |
+| 6 | 1 | 0.4181 | 49 | 49 | 98% | 117% |
+| 11 | 3 | 0.4082 | 43, 49, 46 | 46 | 100% | 100% |
+
+Solved is out of 264 problems. "Gain kept" is the improvement over the plain model as a share of the rank 11 improvement
+with the same seed, averaged over seeds. Every run is in [`results/results.csv`](results/results.csv); the plain model's
+row is worked out from the gains in that file.
+
+- **Rank 1 looks better on loss than on solved problems.** It keeps 91% of the loss gain but 69% of the solved gain. It
+  solves fewer problems than rank 11 with all three seeds, by 4, 12 and 20.
+- **Rank 3 shows no such gap.** It keeps 95% of the loss gain and solves about as many problems as rank 11.
+- **This is suggestive, not proven.** The size of the rank 1 gap changes a lot from seed to seed. Ranks 2 and 6 have one
+  seed each, and rank 6 solving more than rank 11 is within the noise.
 
 ## Setup
 
 One NVIDIA GPU with bfloat16 support, and Python 3.10 to 3.12.
+The results above were made with Python 3.10.12 and torch 2.7.0+cu128.
 
 ```bash
 python -m venv .venv
@@ -36,7 +54,8 @@ pip install -r requirements.txt
 python -m lora_ranks.run --runs runs
 ```
 
-If it stops, run the same command again. Finished steps are skipped, and an interrupted training starts over.
+The table is written to `runs/results.csv` when everything has finished. If it stops, run the same command again.
+Finished steps are skipped, and an interrupted training starts over.
 
 Single steps, for rank 1 and seed 3001 (after the data has been downloaded once):
 
