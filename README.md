@@ -70,6 +70,18 @@ python -m lora_ranks.score --model meta-llama/Llama-3.2-1B --revision 5d853ed7d1
 
 Tests, no GPU or download needed: `python -m pytest`
 
+## How the code is organized
+
+| File | What it does |
+| --- | --- |
+| `lora_ranks/run.py` | Runs the whole study in order and writes the results table |
+| `lora_ranks/data.py` | Downloads and checks the data, rebuilds Math17K, picks the 264 test problems, holds the prompts |
+| `lora_ranks/train.py` | Trains one LoRA |
+| `lora_ranks/score.py` | Scores one model twice: loss and solved problems |
+| `lora_ranks/math17k_order.json` | The order of the extra records in Math17K |
+| `results/results.csv` | Our results, one row per trained LoRA |
+| `tests/test_lora_ranks.py` | Tests with a tiny random model |
+
 ## What is compared
 
 | | |
